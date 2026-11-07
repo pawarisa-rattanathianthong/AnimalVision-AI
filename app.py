@@ -150,16 +150,16 @@ st.divider()
 @st.cache_resource
 def load_ai_model():
 
-    # ค้นหาตำแหน่งโฟลเดอร์หลักของโปรเจกต์
-    project_root = Path(__file__).resolve().parent.parent
+    
+    # ค้นหาโฟลเดอร์ที่เก็บ app.py
+    project_root = Path(__file__).resolve().parent
 
-    # โหลดโมเดล AnimalVision AI ที่ผ่าน Fine-tuning แล้ว
-    model_path = project_root / "models" / "animalvision_mobilenetv2_finetuned_extra.keras"
+    # โหลดโมเดล AI จากโฟลเดอร์เดียวกับ app.py
+    model_path = project_root / "animalvision_mobilenetv2_finetuned_extra.keras"
 
-    classes_path = (
-        project_root / "models" /
-        "class_names.json"
-    )
+    # โหลดรายชื่อสัตว์ 90 ประเภท
+    classes_path = project_root / "class_names.json"
+
 
     # โหลดโมเดล AI ที่ผ่านการฝึกแล้ว
     model = tf.keras.models.load_model(

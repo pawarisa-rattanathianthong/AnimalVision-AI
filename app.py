@@ -151,14 +151,29 @@ st.divider()
 def load_ai_model():
 
     
-    # ค้นหาโฟลเดอร์ที่เก็บ app.py
-    project_root = Path(__file__).resolve().parent
+    # ==================================================
+    # MODEL PATH - รองรับทั้ง Local และ Streamlit Cloud
+    # ==================================================
 
-    # โหลดโมเดล AI จากโฟลเดอร์เดียวกับ app.py
-    model_path = project_root / "animalvision_mobilenetv2_finetuned_extra.keras"
+    # หาตำแหน่งของไฟล์ app.py
+    app_dir = Path(__file__).resolve().parent
 
-    # โหลดรายชื่อสัตว์ 90 ประเภท
-    classes_path = project_root / "class_names.json"
+    # ถ้า app.py อยู่ในโฟลเดอร์ app ให้ย้อนขึ้นไปโฟลเดอร์หลัก
+    project_root = app_dir.parent if app_dir.name.lower() == "app" else app_dir
+
+    # ชื่อโมเดลที่ผ่าน Fine-tuning แล้ว
+    model_filename = "animalvision_mobilenetv2_finetuned_extra.keras"
+
+    # ค้นหาโมเดลจากโฟลเดอร์ models ก่อน
+    models_dir = project_root / "models"
+
+    # ถ้าไม่พบ ให้ค้นหาจากโฟลเดอร์หลัก (Streamlit Cloud)
+    if not (models_dir / model_filename).is_file():
+        models_dir = project_root
+
+    # กำหนดตำแหน่งไฟล์โมเดลและรายชื่อสัตว์
+    model_path = models_dir / model_filename
+    classes_path = models_dir / "class_names.json"
 
 
     # โหลดโมเดล AI ที่ผ่านการฝึกแล้ว
@@ -242,6 +257,66 @@ with left_column:
             )
 
             st.success("Image uploaded successfully!")
+            
+            # ==================================================
+            # CROP & ZOOM IMAGE
+            # ให้ผู้ใช้ปรับภาพก่อนส่งเข้าโมเดล AI
+            # ==================================================
+
+            # อ่านภาพต้นฉบับและแปลงเป็น RGB
+            original_image = ImageOps.exif_transpose(
+                Image.open(io.BytesIO(uploaded_file.getvalue()))
+            ).convert("RGB")
+
+            # ค่าเริ่มต้นใช้ภาพต้นฉบับ
+            image_for_prediction = original_image
+            # คำแนะนำสำหรับผู้ใช้งาน Crop & Zoom
+            st.caption(
+                "💡 If the animal appears small or the prediction is incorrect, "
+                "enable Crop & Zoom to focus on the animal. "
+                "Adjust the zoom and position until the animal is clearly visible." 
+                
+            )
+            st.caption(
+                            "💡หากสัตว์ในภาพมีขนาดเล็ก หรือระบบทำนายไม่ถูกต้อง ให้เปิด Crop & Zoom"
+                            "เพื่อซูมและปรับตำแหน่งภาพให้เห็นตัวสัตว์ชัดเจนขึ้น"
+                        )
+
+            # เปิดหรือปิดการครอปภาพ
+            if st.checkbox("✂️ Enable Crop & Zoom"):
+
+                # กำหนดระดับการซูม
+                zoom = st.slider(
+                    "Zoom Level", 1.0, 4.0, 2.0, 0.1
+                )
+
+                # ปรับตำแหน่งพื้นที่ที่จะครอป
+                pos_x = st.slider("Horizontal Position", 0, 100, 50)
+                pos_y = st.slider("Vertical Position", 0, 100, 50)
+
+                # อ่านขนาดภาพต้นฉบับ
+                width, height = original_image.size
+
+                # คำนวณขนาดพื้นที่ครอป
+                crop_width = max(1, round(width / zoom))
+                crop_height = max(1, round(height / zoom))
+
+                # คำนวณตำแหน่งครอป
+                left = round((width - crop_width) * pos_x / 100)
+                top = round((height - crop_height) * pos_y / 100)
+
+                # ครอปภาพตามค่าที่ผู้ใช้เลือก
+                image_for_prediction = original_image.crop(
+                    (left, top, left + crop_width, top + crop_height)
+                )
+
+                # แสดงภาพหลังครอป
+                st.image(
+                    image_for_prediction,
+                    caption="Crop Preview",
+                    use_container_width=True
+                )
+
 
         else:
 
@@ -280,24 +355,17 @@ with right_column:
 
             try:
 
-                            
-                # อ่านไฟล์ภาพที่ผู้ใช้อัปโหลด
-                image = Image.open(
-                    io.BytesIO(uploaded_file.getvalue())
-                )
+                # ใช้ภาพที่ผ่าน Crop & Zoom แล้ว
+                # ถ้าไม่ได้เปิด Crop & Zoom จะใช้ภาพต้นฉบับ
+                image = image_for_prediction
 
-                # ปรับทิศทางภาพตามข้อมูล EXIF
-                image = ImageOps.exif_transpose(image)
-
-                # แปลงภาพให้เป็น RGB
-                image = image.convert("RGB")
-
-                # ปรับภาพเป็น Tensor ชนิด float32
+                # แปลงภาพเป็น Tensor ชนิด float32
                 image_tensor = tf.convert_to_tensor(
                     np.asarray(image),
                     dtype=tf.float32
                 )
 
+                        
                 # ปรับขนาดภาพเป็น 224 x 224 เหมือนตอน Train
                 # รักษาสัดส่วนภาพและเติมขอบเมื่อจำเป็น
                 image_tensor = tf.image.resize_with_pad(

@@ -74,6 +74,23 @@ MobileNetV2 model.
 
 ![Crop and Zoom](screenshots/crop_zoom.webp)
 
+## Dataset Information
+
+The project uses the Animal Image Dataset
+(90 Different Animals) available on Kaggle.
+
+| Property | Value |
+|---|---|
+| Total Images | 5,400 |
+| Animal Categories | 90 |
+| Images per Category | 60 |
+| Model Input Size | 224 × 224 × 3 |
+
+**Dataset Source:**
+[Animal Image Dataset (90 Different Animals)](https://www.kaggle.com/datasets/iamsouravbanerjee/animal-image-dataset-90-different-animals)
+
+The original dataset is not included in this repository.
+
 ## Model Architecture
 
 | Component | Description |

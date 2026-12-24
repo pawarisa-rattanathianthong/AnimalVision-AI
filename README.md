@@ -60,6 +60,19 @@ MobileNetV2 model.
 - Streamlit
 - HTML
 - CSS
+## Application Screenshots
+
+### Home Page
+
+![Home Page](screenshots/home.webp)
+
+### Animal Classification and Top-5 Predictions
+
+![Prediction Result](screenshots/prediction.webp)
+
+### Interactive Crop & Zoom
+
+![Crop and Zoom](screenshots/crop_zoom.webp)
 
 ## Model Architecture
 

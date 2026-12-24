@@ -1,3 +1,4 @@
+
 # AnimalVision AI
 
 A deep learning-based animal image classification web application
@@ -11,6 +12,16 @@ that classifies animal images into 90 categories.
 The application uses a fine-tuned MobileNetV2 model and provides
 prediction results, confidence scores, and the top five
 predicted animal categories through a web-based dashboard.
+
+## Live Demo
+
+Try AnimalVision AI directly through the deployed Streamlit
+web application.
+
+[Launch AnimalVision AI](https://animalvision-ai-pawarisa.streamlit.app)
+
+The currently deployed application uses the fine-tuned
+MobileNetV2 model.
 
 ## Main Features
 
@@ -120,6 +131,7 @@ AnimalVision-AI/
 ├── animalvision_mobilenetv2_finetuned_extra.keras
 ├── class_names.json
 ├── requirements.txt
+├── .gitignore
 └── README.md
 ```
 
@@ -129,7 +141,6 @@ AnimalVision-AI/
 
 ```bash
 git clone https://github.com/pawarisa-rattanathianthong/AnimalVision-AI.git
-
 cd AnimalVision-AI
 ```
 
@@ -179,6 +190,7 @@ http://localhost:8501
 - `animalvision_mobilenetv2_finetuned_extra.keras` — Fine-tuned classification model
 - `class_names.json` — Mapping of 90 animal categories
 - `requirements.txt` — Python dependencies
+- `.gitignore` — Git exclusion rules
 
 ## Limitations
 
@@ -188,11 +200,14 @@ http://localhost:8501
 - The model performs image classification rather than
   object detection.
 - Prediction confidence does not guarantee correctness.
+- Images containing animals outside the supported categories
+  may produce incorrect predictions.
 
 ## Project Status
 
-A functional animal image classification prototype
-developed for learning and portfolio demonstration.
+A functional deep learning-based animal image classification
+prototype deployed as an interactive Streamlit web application
+for learning and portfolio demonstration.
 
 ## Developer
 
